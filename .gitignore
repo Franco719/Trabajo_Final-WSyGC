@@ -1,0 +1,196 @@
+# ============================================================
+# SISTEMA OPERATIVO
+# ============================================================
+
+# Linux
+*~
+.directory
+.Trash-*
+.nfs*
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+Desktop.ini
+
+
+# ============================================================
+# IDE / EDITORES
+# ============================================================
+
+.devcontainer/
+devcontainer/
+# VS Code
+.vscode/
+*.code-workspace
+
+# JetBrains / IntelliJ / PyCharm
+.idea/
+*.iml
+*.iws
+*.ipr
+
+# Eclipse
+.classpath
+.project
+.settings/
+
+# NetBeans
+/nbproject/private/
+/nbbuild/
+/dist/
+/.nb-gradle/
+
+
+# ============================================================
+# VARIABLES DE ENTORNO / SECRETOS
+# ============================================================
+
+.env
+.env.*
+!.env.example
+
+*.pem
+*.key
+*.crt
+
+# Credenciales / configuraciones locales
+secrets/
+credentials/
+*.secret
+*.credentials
+
+
+# ============================================================
+# PYTHON
+# ============================================================
+
+__pycache__/
+*.py[cod]
+*$py.class
+
+*.pyo
+*.pyd
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+
+# Poetry
+# No ignorar poetry.lock normalmente; es conveniente versionarlo.
+
+# pytest
+.pytest_cache/
+
+# mypy
+.mypy_cache/
+.dmypy.json
+dmypy.json
+
+# Ruff
+.ruff_cache/
+
+# Coverage
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+*.cover
+*.py,cover
+.pytest_cache/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Packaging
+build/
+dist/
+*.egg-info/
+.eggs/
+pip-wheel-metadata/
+share/python-wheels/
+
+# PyInstaller
+*.manifest
+*.spec
+
+
+# ============================================================
+# TEMPORALES
+# ============================================================
+
+*.tmp
+*.temp
+*.swp
+*.swo
+*.bak
+*.backup
+*.old
+
+*.orig
+*.rej
+
+# Lock files temporales
+*.lock
+
+
+# ============================================================
+# ARCHIVOS GENERADOS
+# ============================================================
+
+*.cache
+.cache/
+temp/
+tmp/
+
+# Compilaciones
+*.o
+*.obj
+*.a
+*.so
+*.dll
+*.exe
+
+# PlatformIO
+.vscode/.browse.c_cpp.db*
+.vscode/c_cpp_properties.json
+.vscode/launch.json
+.vscode/ipch/
+
+
+# ============================================================
+# FRONTEND GENERADO
+# ============================================================
+
+public/build/
+public/dist/
+
+
+# ============================================================
+# DOCUMENTACIÓN / EXPORTACIONES LOCALES
+# ============================================================
+
+ *.pdf
+ *.docx
+ *.pptx
+
+
+# ============================================================
+# ARCHIVOS PERSONALES DEL DESARROLLADOR
+# ============================================================
+
+notes/
+notas/
+personal/
+local/
