@@ -1,0 +1,52 @@
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix : <http://www.semanticweb.org/user/ontologies/2026/8/untitled-ontology-9/> .
+@prefix sport: <https://sportschema.org/ontologies/main/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+
+:HasPosition a sh:NodeShape ;
+    sh:property [
+        sh:path :qualifyingPosition ;
+        sh:datatype xsd:integer ;
+        sh:minCount 1 ;
+    ] .
+
+
+:HasNotPosition a sh:NodeShape ;
+    sh:property [
+        sh:path :involvedInA ;
+        sh:class :FailedToAccomplish107Rule ;
+        sh:minCount 1 ;
+    ] .
+
+
+:QualifyingParticipationShape a sh:NodeShape ;
+    sh:targetClass sport:IndividualParticipation ;
+    sh:or (
+        :HasPosition
+        :HasNotPosition
+    ) .
+
+
+:SanctionShape a sh:NodeShape ;
+    sh:targetObjectsOf :imposes ;
+    sh:class :Sanction ;
+
+    sh:property [
+        sh:path [ sh:inversePath :imposes ] ;
+        sh:class :Decision ;
+        sh:minCount 1 ;
+
+        sh:node [
+            sh:property [
+                sh:path [
+                    sh:inversePath :stewardsDecision
+                ] ;
+                sh:class :TrackIncident ;
+                sh:minCount 1 ;
+            ] ;
+        ] ;
+    ] .
+
+

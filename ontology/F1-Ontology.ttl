@@ -1,0 +1,239 @@
+@prefix : <http://www.semanticweb.org/user/ontologies/2026/8/untitled-ontology-9/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xml: <http://www.w3.org/XML/1998/namespace> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sport: <https://sportschema.org/ontologies/main/> .
+@base <http://www.semanticweb.org/user/ontologies/2026/8/untitled-ontology-9/> .
+
+<http://www.semanticweb.org/user/ontologies/2026/8/untitled-ontology-9> rdf:type owl:Ontology .
+
+#################################################################
+#    Object Properties
+#################################################################
+
+###  http://www.semanticweb.org/user/ontologies/2026/8/untitled-ontology-9/committedBy
+:committedBy rdf:type owl:ObjectProperty ;
+             rdfs:domain :Infringement ;
+             rdfs:range sport:IndividualParticipation .
+
+
+###  http://www.semanticweb.org/user/ontologies/2026/8/untitled-ontology-9/completesA
+:completesA rdf:type owl:ObjectProperty ;
+            rdfs:domain sport:IndividualParticipation ;
+            rdfs:range :Lap .
+
+
+###  http://www.semanticweb.org/user/ontologies/2026/8/untitled-ontology-9/determines
+:determines rdf:type owl:ObjectProperty ;
+            rdfs:domain :Decision ;
+            rdfs:range :DecisionOutcome .
+
+
+###  http://www.semanticweb.org/user/ontologies/2026/8/untitled-ontology-9/imposes
+:imposes rdf:type owl:ObjectProperty ;
+         rdfs:domain :Decision ;
+         rdfs:range :Sanction .
+
+
+###  http://www.semanticweb.org/user/ontologies/2026/8/untitled-ontology-9/involvedInA
+:involvedInA rdf:type owl:ObjectProperty ;
+             rdfs:domain sport:IndividualParticipation ;
+             rdfs:range :TrackIncident .
+
+
+###  http://www.semanticweb.org/user/ontologies/2026/8/untitled-ontology-9/occurredIn
+:occurredIn rdf:type owl:ObjectProperty ,
+                     owl:FunctionalProperty ;
+            rdfs:domain :TrackIncident ;
+            rdfs:range sport:ParticipatableThing .
+
+
+###  http://www.semanticweb.org/user/ontologies/2026/8/untitled-ontology-9/stewardsDecision
+:stewardsDecision rdf:type owl:ObjectProperty ,
+                           owl:FunctionalProperty ;
+                  rdfs:domain :TrackIncident ;
+                  rdfs:range :Decision .
+
+
+#################################################################
+#    Data properties
+#################################################################
+
+###  http://www.semanticweb.org/user/ontologies/2026/8/untitled-ontology-9/lapNumber
+:lapNumber rdf:type owl:DatatypeProperty ,
+                    owl:FunctionalProperty ;
+           rdfs:domain :Lap ;
+           rdfs:range xsd:decimal .
+
+
+###  http://www.semanticweb.org/user/ontologies/2026/8/untitled-ontology-9/lapTime
+:lapTime rdf:type owl:DatatypeProperty ,
+                  owl:FunctionalProperty ;
+         rdfs:domain :Lap ;
+         rdfs:range xsd:decimal ;
+         rdfs:comment "This value is represented in seconds (example: \"90.0\"^^xsd:decimal means that it was a lap of 1:30 minutes)"@en .
+
+
+###  http://www.semanticweb.org/user/ontologies/2026/8/untitled-ontology-9/penaltyExpires
+:penaltyExpires rdf:type owl:DatatypeProperty ;
+                rdfs:domain :Sanction ;
+                rdfs:range xsd:dateTime .
+
+
+###  http://www.semanticweb.org/user/ontologies/2026/8/untitled-ontology-9/penaltyPoints
+:penaltyPoints rdf:type owl:DatatypeProperty ;
+               rdfs:domain :SuperlicensePointsPenalty ;
+               rdfs:range xsd:integer .
+
+
+###  http://www.semanticweb.org/user/ontologies/2026/8/untitled-ontology-9/penaltyPositions
+:penaltyPositions rdf:type owl:DatatypeProperty ;
+                  rdfs:domain :GridDropPositionsPenalty ;
+                  rdfs:range xsd:integer .
+
+
+###  http://www.semanticweb.org/user/ontologies/2026/8/untitled-ontology-9/penaltySeconds
+:penaltySeconds rdf:type owl:DatatypeProperty ;
+                rdfs:domain :TimePenalty ;
+                rdfs:range xsd:decimal .
+
+
+###  http://www.semanticweb.org/user/ontologies/2026/8/untitled-ontology-9/provisionalPosition
+:provisionalPosition rdf:type owl:DatatypeProperty ;
+                     rdfs:domain sport:IndividualParticipation ;
+                     rdfs:range xsd:decimal .
+
+
+###  http://www.semanticweb.org/user/ontologies/2026/8/untitled-ontology-9/qualifyingPosition
+:qualifyingPosition rdf:type owl:DatatypeProperty ,
+                             owl:FunctionalProperty ;
+                    rdfs:domain sport:IndividualParticipation ;
+                    rdfs:range xsd:decimal .
+
+
+###  http://www.semanticweb.org/user/ontologies/2026/8/untitled-ontology-9/startingPosition
+:startingPosition rdf:type owl:DatatypeProperty ;
+                  rdfs:domain sport:IndividualParticipation ;
+                  rdfs:range xsd:decimal .
+
+
+###  http://www.semanticweb.org/user/ontologies/2026/8/untitled-ontology-9/timeIssued
+:timeIssued rdf:type owl:DatatypeProperty ;
+            rdfs:domain :Decision ;
+            rdfs:range xsd:dateTime .
+
+
+#################################################################
+#    Classes
+#################################################################
+
+###  http://www.semanticweb.org/user/ontologies/2026/8/untitled-ontology-9/Decision
+:Decision rdf:type owl:Class .
+
+
+###  http://www.semanticweb.org/user/ontologies/2026/8/untitled-ontology-9/DecisionOutcome
+:DecisionOutcome rdf:type owl:Class .
+
+
+###  http://www.semanticweb.org/user/ontologies/2026/8/untitled-ontology-9/DisqualificationPenalty
+:DisqualificationPenalty rdf:type owl:Class ;
+                         rdfs:subClassOf :Sanction .
+
+
+###  http://www.semanticweb.org/user/ontologies/2026/8/untitled-ontology-9/F1Driver
+:F1Driver rdf:type owl:Class ;
+          rdfs:subClassOf sport:Athlete .
+
+
+###  http://www.semanticweb.org/user/ontologies/2026/8/untitled-ontology-9/FailedToAccomplish107Rule
+:FailedToAccomplish107Rule rdf:type owl:Class ;
+                           rdfs:subClassOf :TrackIncident .
+
+
+###  http://www.semanticweb.org/user/ontologies/2026/8/untitled-ontology-9/GridDropPositionsPenalty
+:GridDropPositionsPenalty rdf:type owl:Class ;
+                          rdfs:subClassOf :Sanction .
+
+
+###  http://www.semanticweb.org/user/ontologies/2026/8/untitled-ontology-9/Impeding
+:Impeding rdf:type owl:Class ;
+          rdfs:subClassOf :TrackIncident .
+
+
+###  http://www.semanticweb.org/user/ontologies/2026/8/untitled-ontology-9/Infringement
+:Infringement rdf:type owl:Class ;
+              rdfs:subClassOf :DecisionOutcome .
+
+
+###  http://www.semanticweb.org/user/ontologies/2026/8/untitled-ontology-9/Lap
+:Lap rdf:type owl:Class .
+
+
+###  http://www.semanticweb.org/user/ontologies/2026/8/untitled-ontology-9/NotInfringement
+:NotInfringement rdf:type owl:Class ;
+                 rdfs:subClassOf :DecisionOutcome .
+
+
+###  http://www.semanticweb.org/user/ontologies/2026/8/untitled-ontology-9/PitLaneSpeeding
+:PitLaneSpeeding rdf:type owl:Class ;
+                 rdfs:subClassOf :TrackIncident .
+
+
+###  http://www.semanticweb.org/user/ontologies/2026/8/untitled-ontology-9/RedFlagIncident
+:RedFlagIncident rdf:type owl:Class ;
+                 rdfs:subClassOf :TrackIncident .
+
+
+###  http://www.semanticweb.org/user/ontologies/2026/8/untitled-ontology-9/Sanction
+:Sanction rdf:type owl:Class .
+
+
+###  http://www.semanticweb.org/user/ontologies/2026/8/untitled-ontology-9/SuperlicensePointsPenalty
+:SuperlicensePointsPenalty rdf:type owl:Class ;
+                           rdfs:subClassOf :Sanction .
+
+
+###  http://www.semanticweb.org/user/ontologies/2026/8/untitled-ontology-9/TimePenalty
+:TimePenalty rdf:type owl:Class ;
+             rdfs:subClassOf :Sanction .
+
+
+###  http://www.semanticweb.org/user/ontologies/2026/8/untitled-ontology-9/TrackIncident
+:TrackIncident rdf:type owl:Class .
+
+
+###  http://www.semanticweb.org/user/ontologies/2026/8/untitled-ontology-9/TrackLimits
+:TrackLimits rdf:type owl:Class ;
+             rdfs:subClassOf :TrackIncident .
+
+
+###  http://www.semanticweb.org/user/ontologies/2026/8/untitled-ontology-9/UnsafeRelease
+:UnsafeRelease rdf:type owl:Class ;
+               rdfs:subClassOf :TrackIncident .
+
+
+###  http://www.semanticweb.org/user/ontologies/2026/8/untitled-ontology-9/UnsportingBehaviour
+:UnsportingBehaviour rdf:type owl:Class ;
+                     rdfs:subClassOf :TrackIncident .
+
+
+###  http://www.semanticweb.org/user/ontologies/2026/8/untitled-ontology-9/YellowFlagIncident
+:YellowFlagIncident rdf:type owl:Class ;
+                    rdfs:subClassOf :TrackIncident .
+
+
+###  https://sportschema.org/ontologies/main/Athlete
+sport:Athlete rdf:type owl:Class .
+
+
+###  https://sportschema.org/ontologies/main/IndividualParticipation
+sport:IndividualParticipation rdf:type owl:Class .
+
+
+###  https://sportschema.org/ontologies/main/ParticipatableThing
+sport:ParticipatableThing rdf:type owl:Class .
+
+
+###  Generated by the OWL API (version 4.5.29.2024-05-13T12:11:03Z) https://github.com/owlcs/owlapi

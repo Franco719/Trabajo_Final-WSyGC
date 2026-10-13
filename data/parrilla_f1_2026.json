@@ -1,0 +1,148 @@
+{
+  "season": 2026,
+  "teams": [
+    {
+      "name": "McLaren",
+      "drivers": [
+        {
+          "name": "Lando Norris",
+          "abbreviation": "NOR"
+        },
+        {
+          "name": "Oscar Piastri",
+          "abbreviation": "PIA"
+        }
+      ]
+    },
+    {
+      "name": "Mercedes",
+      "drivers": [
+        {
+          "name": "George Russell",
+          "abbreviation": "RUS"
+        },
+        {
+          "name": "Kimi Antonelli",
+          "abbreviation": "ANT"
+        }
+      ]
+    },
+    {
+      "name": "Ferrari",
+      "drivers": [
+        {
+          "name": "Charles Leclerc",
+          "abbreviation": "LEC"
+        },
+        {
+          "name": "Lewis Hamilton",
+          "abbreviation": "HAM"
+        }
+      ]
+    },
+    {
+      "name": "Red Bull Racing",
+      "drivers": [
+        {
+          "name": "Max Verstappen",
+          "abbreviation": "VER"
+        },
+        {
+          "name": "Isack Hadjar",
+          "abbreviation": "HAD"
+        }
+      ]
+    },
+    {
+      "name": "Racing Bulls",
+      "drivers": [
+        {
+          "name": "Liam Lawson",
+          "abbreviation": "LAW"
+        },
+        {
+          "name": "Arvid Lindblad",
+          "abbreviation": "LIN"
+        }
+      ]
+    },
+    {
+      "name": "Alpine",
+      "drivers": [
+        {
+          "name": "Pierre Gasly",
+          "abbreviation": "GAS"
+        },
+        {
+          "name": "Franco Colapinto",
+          "abbreviation": "COL"
+        }
+      ]
+    },
+    {
+      "name": "Haas F1 Team",
+      "drivers": [
+        {
+          "name": "Esteban Ocon",
+          "abbreviation": "OCO"
+        },
+        {
+          "name": "Oliver Bearman",
+          "abbreviation": "BEA"
+        }
+      ]
+    },
+    {
+      "name": "Audi",
+      "drivers": [
+        {
+          "name": "Nico Hulkenberg",
+          "abbreviation": "HUL"
+        },
+        {
+          "name": "Gabriel Bortoleto",
+          "abbreviation": "BOR"
+        }
+      ]
+    },
+    {
+      "name": "Williams",
+      "drivers": [
+        {
+          "name": "Carlos Sainz",
+          "abbreviation": "SAI"
+        },
+        {
+          "name": "Alexander Albon",
+          "abbreviation": "ALB"
+        }
+      ]
+    },
+    {
+      "name": "Aston Martin",
+      "drivers": [
+        {
+          "name": "Fernando Alonso",
+          "abbreviation": "ALO"
+        },
+        {
+          "name": "Lance Stroll",
+          "abbreviation": "STR"
+        }
+      ]
+    },
+    {
+      "name": "Cadillac",
+      "drivers": [
+        {
+          "name": "Sergio Perez",
+          "abbreviation": "PER"
+        },
+        {
+          "name": "Valtteri Bottas",
+          "abbreviation": "BOT"
+        }
+      ]
+    }
+  ]
+}

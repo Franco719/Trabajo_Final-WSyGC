@@ -1,0 +1,136 @@
+{
+  "season": 2024,
+  "roster_basis": "alineacion al inicio de la temporada",
+  "teams": [
+    {
+      "name": "Red Bull Racing",
+      "drivers": [
+        {
+          "name": "Max Verstappen",
+          "abbreviation": "VER"
+        },
+        {
+          "name": "Sergio Perez",
+          "abbreviation": "PER"
+        }
+      ]
+    },
+    {
+      "name": "Mercedes",
+      "drivers": [
+        {
+          "name": "Lewis Hamilton",
+          "abbreviation": "HAM"
+        },
+        {
+          "name": "George Russell",
+          "abbreviation": "RUS"
+        }
+      ]
+    },
+    {
+      "name": "Ferrari",
+      "drivers": [
+        {
+          "name": "Charles Leclerc",
+          "abbreviation": "LEC"
+        },
+        {
+          "name": "Carlos Sainz",
+          "abbreviation": "SAI"
+        }
+      ]
+    },
+    {
+      "name": "McLaren",
+      "drivers": [
+        {
+          "name": "Lando Norris",
+          "abbreviation": "NOR"
+        },
+        {
+          "name": "Oscar Piastri",
+          "abbreviation": "PIA"
+        }
+      ]
+    },
+    {
+      "name": "Aston Martin",
+      "drivers": [
+        {
+          "name": "Fernando Alonso",
+          "abbreviation": "ALO"
+        },
+        {
+          "name": "Lance Stroll",
+          "abbreviation": "STR"
+        }
+      ]
+    },
+    {
+      "name": "Alpine",
+      "drivers": [
+        {
+          "name": "Esteban Ocon",
+          "abbreviation": "OCO"
+        },
+        {
+          "name": "Pierre Gasly",
+          "abbreviation": "GAS"
+        }
+      ]
+    },
+    {
+      "name": "Williams",
+      "drivers": [
+        {
+          "name": "Alexander Albon",
+          "abbreviation": "ALB"
+        },
+        {
+          "name": "Logan Sargeant",
+          "abbreviation": "SAR"
+        }
+      ]
+    },
+    {
+      "name": "Visa Cash App RB",
+      "drivers": [
+        {
+          "name": "Yuki Tsunoda",
+          "abbreviation": "TSU"
+        },
+        {
+          "name": "Daniel Ricciardo",
+          "abbreviation": "RIC"
+        }
+      ]
+    },
+    {
+      "name": "Kick Sauber",
+      "drivers": [
+        {
+          "name": "Valtteri Bottas",
+          "abbreviation": "BOT"
+        },
+        {
+          "name": "Zhou Guanyu",
+          "abbreviation": "ZHO"
+        }
+      ]
+    },
+    {
+      "name": "Haas F1 Team",
+      "drivers": [
+        {
+          "name": "Kevin Magnussen",
+          "abbreviation": "MAG"
+        },
+        {
+          "name": "Nico Hulkenberg",
+          "abbreviation": "HUL"
+        }
+      ]
+    }
+  ]
+}

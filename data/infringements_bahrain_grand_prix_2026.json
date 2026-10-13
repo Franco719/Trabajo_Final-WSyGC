@@ -1,0 +1,90 @@
+[
+    {
+        "driver": "ALB",
+        "qualy_session": "1",
+        "incident": "YellowFlagIncident",
+        "label": "Yellow flag incident",
+        "decision": "NotInfringement",
+        "timeIssued": "2026-10-09T10:05:00",
+        "sanction": null
+    },
+    {
+        "driver": "PIA",
+        "qualy_session": "3",
+        "incident": "RedFlagIncident",
+        "label": "Red flag incident",
+        "decision": "Infringement",
+        "timeIssued": "2026-10-09T10:12:00",
+        "sanction": {
+            "type": "GridDropPositionsPenalty",
+            "positions": 3
+        }
+    },
+    {
+        "driver": "HAM",
+        "qualy_session": "2",
+        "incident": "Impeding",
+        "label": "Impeding another driver during a qualifying lap",
+        "decision": "Infringement",
+        "timeIssued": "2026-10-09T10:18:00",
+        "sanction": {
+            "type": "DisqualificationPenalty"
+        }
+    },
+    {
+        "driver": "ANT",
+        "qualy_session": "1",
+        "incident": "TrackLimits",
+        "label": "Exceeding track limits during a qualifying lap",
+        "decision": "Infringement",
+        "timeIssued": "2026-10-09T10:24:00",
+        "sanction": null
+    },
+    {
+        "driver": "HAD",
+        "qualy_session": "3",
+        "incident": "Impeding",
+        "label": "Alleged impeding during a qualifying lap",
+        "decision": "Infringement",
+        "timeIssued": "2026-10-09T10:30:00",
+        "sanction": {
+            "type": "DisqualificationPenalty"
+        }
+    },
+    {
+        "driver": "STR",
+        "qualy_session": "2",
+        "incident": "UnsafeRelease",
+        "label": "Unsafe release in the pit lane during qualifying",
+        "decision": "Infringement",
+        "timeIssued": "2026-10-09T10:36:00",
+        "sanction": {
+            "type": "TimePenalty",
+            "seconds": 5
+        }
+    },
+    {
+        "driver": "RUS",
+        "qualy_session": "3",
+        "incident": "PitLaneSpeeding",
+        "label": "Exceeding the pit lane speed limit",
+        "decision": "Infringement",
+        "timeIssued": "2026-10-09T10:42:00",
+        "sanction": {
+            "type": "TimePenalty",
+            "seconds": 5
+        }
+    },
+    {
+        "driver": "OCO",
+        "qualy_session": "1",
+        "incident": "UnsportingBehaviour",
+        "label": "Alleged unsporting behaviour during qualifying",
+        "decision": "Infringement",
+        "timeIssued": "2026-10-09T10:48:00",
+        "sanction": {
+            "type": "SuperlicensePointsPenalty",
+            "points": 1
+        }
+    }
+]

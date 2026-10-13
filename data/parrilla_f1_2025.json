@@ -1,0 +1,136 @@
+{
+  "season": 2025,
+  "roster_basis": "alineacion al inicio de la temporada",
+  "teams": [
+    {
+      "name": "McLaren",
+      "drivers": [
+        {
+          "name": "Lando Norris",
+          "abbreviation": "NOR"
+        },
+        {
+          "name": "Oscar Piastri",
+          "abbreviation": "PIA"
+        }
+      ]
+    },
+    {
+      "name": "Ferrari",
+      "drivers": [
+        {
+          "name": "Charles Leclerc",
+          "abbreviation": "LEC"
+        },
+        {
+          "name": "Lewis Hamilton",
+          "abbreviation": "HAM"
+        }
+      ]
+    },
+    {
+      "name": "Red Bull Racing",
+      "drivers": [
+        {
+          "name": "Max Verstappen",
+          "abbreviation": "VER"
+        },
+        {
+          "name": "Liam Lawson",
+          "abbreviation": "LAW"
+        }
+      ]
+    },
+    {
+      "name": "Mercedes",
+      "drivers": [
+        {
+          "name": "George Russell",
+          "abbreviation": "RUS"
+        },
+        {
+          "name": "Kimi Antonelli",
+          "abbreviation": "ANT"
+        }
+      ]
+    },
+    {
+      "name": "Aston Martin",
+      "drivers": [
+        {
+          "name": "Fernando Alonso",
+          "abbreviation": "ALO"
+        },
+        {
+          "name": "Lance Stroll",
+          "abbreviation": "STR"
+        }
+      ]
+    },
+    {
+      "name": "Alpine",
+      "drivers": [
+        {
+          "name": "Pierre Gasly",
+          "abbreviation": "GAS"
+        },
+        {
+          "name": "Jack Doohan",
+          "abbreviation": "DOO"
+        }
+      ]
+    },
+    {
+      "name": "Haas F1 Team",
+      "drivers": [
+        {
+          "name": "Esteban Ocon",
+          "abbreviation": "OCO"
+        },
+        {
+          "name": "Oliver Bearman",
+          "abbreviation": "BEA"
+        }
+      ]
+    },
+    {
+      "name": "Racing Bulls",
+      "drivers": [
+        {
+          "name": "Yuki Tsunoda",
+          "abbreviation": "TSU"
+        },
+        {
+          "name": "Isack Hadjar",
+          "abbreviation": "HAD"
+        }
+      ]
+    },
+    {
+      "name": "Williams",
+      "drivers": [
+        {
+          "name": "Alexander Albon",
+          "abbreviation": "ALB"
+        },
+        {
+          "name": "Carlos Sainz",
+          "abbreviation": "SAI"
+        }
+      ]
+    },
+    {
+      "name": "Kick Sauber",
+      "drivers": [
+        {
+          "name": "Nico Hulkenberg",
+          "abbreviation": "HUL"
+        },
+        {
+          "name": "Gabriel Bortoleto",
+          "abbreviation": "BOR"
+        }
+      ]
+    }
+  ]
+}

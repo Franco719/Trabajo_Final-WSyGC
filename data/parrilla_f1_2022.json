@@ -1,0 +1,136 @@
+{
+  "season": 2022,
+  "roster_basis": "alineacion al inicio de la temporada",
+  "teams": [
+    {
+      "name": "Red Bull Racing",
+      "drivers": [
+        {
+          "name": "Max Verstappen",
+          "abbreviation": "VER"
+        },
+        {
+          "name": "Sergio Perez",
+          "abbreviation": "PER"
+        }
+      ]
+    },
+    {
+      "name": "Mercedes",
+      "drivers": [
+        {
+          "name": "Lewis Hamilton",
+          "abbreviation": "HAM"
+        },
+        {
+          "name": "George Russell",
+          "abbreviation": "RUS"
+        }
+      ]
+    },
+    {
+      "name": "Ferrari",
+      "drivers": [
+        {
+          "name": "Charles Leclerc",
+          "abbreviation": "LEC"
+        },
+        {
+          "name": "Carlos Sainz",
+          "abbreviation": "SAI"
+        }
+      ]
+    },
+    {
+      "name": "McLaren",
+      "drivers": [
+        {
+          "name": "Lando Norris",
+          "abbreviation": "NOR"
+        },
+        {
+          "name": "Daniel Ricciardo",
+          "abbreviation": "RIC"
+        }
+      ]
+    },
+    {
+      "name": "Aston Martin",
+      "drivers": [
+        {
+          "name": "Sebastian Vettel",
+          "abbreviation": "VET"
+        },
+        {
+          "name": "Lance Stroll",
+          "abbreviation": "STR"
+        }
+      ]
+    },
+    {
+      "name": "Alpine",
+      "drivers": [
+        {
+          "name": "Esteban Ocon",
+          "abbreviation": "OCO"
+        },
+        {
+          "name": "Fernando Alonso",
+          "abbreviation": "ALO"
+        }
+      ]
+    },
+    {
+      "name": "Williams",
+      "drivers": [
+        {
+          "name": "Alexander Albon",
+          "abbreviation": "ALB"
+        },
+        {
+          "name": "Nicholas Latifi",
+          "abbreviation": "LAT"
+        }
+      ]
+    },
+    {
+      "name": "AlphaTauri",
+      "drivers": [
+        {
+          "name": "Yuki Tsunoda",
+          "abbreviation": "TSU"
+        },
+        {
+          "name": "Pierre Gasly",
+          "abbreviation": "GAS"
+        }
+      ]
+    },
+    {
+      "name": "Alfa Romeo",
+      "drivers": [
+        {
+          "name": "Valtteri Bottas",
+          "abbreviation": "BOT"
+        },
+        {
+          "name": "Zhou Guanyu",
+          "abbreviation": "ZHO"
+        }
+      ]
+    },
+    {
+      "name": "Haas F1 Team",
+      "drivers": [
+        {
+          "name": "Mick Schumacher",
+          "abbreviation": "SCH"
+        },
+        {
+          "name": "Nikita Mazepin",
+          "abbreviation": "MAZ"
+        }
+      ]
+    }
+  ]
+}
