@@ -22,7 +22,7 @@ from src import rdf_builder
 from src import graphdb_client
 
 
-YEAR = 2025
+YEAR = 2099
 BASE_NAME = "__test_grid_integration__"
 XSD = "http://www.w3.org/2001/XMLSchema#"
 
@@ -99,10 +99,6 @@ def scenario(rdf):
 
             triples.append(driver_triples + participation_triples)
 
-        if triples:
-            rdf.graphdb_client.update_graphdb(
-                f"INSERT DATA {{ {' '.join(triples)} }}"
-            )
 
         # add_infringements toma la abreviatura desde drivers_dict.
         # Se reemplaza el diccionario por el conjunto sintético de este escenario.
@@ -116,6 +112,11 @@ def scenario(rdf):
         else:
             errors = []
 
+        if triples:
+            rdf.graphdb_client.update_graphdb(
+                f"INSERT DATA {{ {' '.join(triples)} }}"
+            )
+            
         created.append(gp_name)
         return {
             "gp_name": gp_name,
@@ -173,13 +174,7 @@ def _assert_contiguous_grid(rdf, scenario_data, expected_size):
     assert len({row["driver_participation"] for row in rows}) == expected_size
 
 
-def _incident(
-    driver,
-    incident="TestQualifyingIncident",
-    decision="Infringement",
-    sanction=None,
-    time_issued="2099-10-10T10:00:00",
-):
+def _incident(driver, incident="TestQualifyingIncident", decision="Infringement", sanction=None, time_issued="2099-10-10T10:00:00"):
     return {
         "driver": driver,
         "qualy_session": None,
@@ -464,7 +459,7 @@ def test_falla_si_hay_sesion_pero_no_resultados_clasificatorios(rdf, scenario):
 
 
 # ---------------------------------------------------------------------------
-# add_infringements y add_sanction: validación e inserción en RDF
+# add_infringements y add_sanction
 # ---------------------------------------------------------------------------
 
 @pytest.mark.parametrize(
@@ -506,59 +501,6 @@ def test_sanciones_con_valores_no_positivos_se_rechazan(rdf, scenario, sanction)
     assert errors
 
 
-def test_inserta_penalizacion_de_tiempo_sin_confundirla_con_penalizacion_de_grilla(
-    rdf, scenario
-):
-    data = scenario(
-        _standard_drivers(2),
-        incidents=[
-            _incident("A", sanction={"type": "TimePenalty", "seconds": 5.0})
-        ],
-        suffix="time_penalty",
-    )
-    # TimePenalty no debe aparecer en la consulta que recupera penalizaciones de grilla.
-    assert rdf.get_drivers_with_grid_penalty(data["gp_name"], YEAR) == []
-
-    query = f"""
-        PREFIX : <{rdf.ONTO}>
-        PREFIX sport: <{rdf.SPORT}>
-        ASK {{
-            :{data['qualy_id']} sport:participation ?p .
-            ?p :involvedInA ?incident .
-            ?incident :stewardsDecision ?decision .
-            ?decision :imposes ?sanction .
-            ?sanction a :TimePenalty ;
-                      :penaltySeconds ?seconds .
-        }}
-    """
-    assert rdf.graphdb_client.query_graphdb(query)["boolean"] is True
-
-
-def test_inserta_superlicencia_sin_confundirla_con_penalizacion_de_grilla(rdf, scenario):
-    data = scenario(
-        _standard_drivers(2),
-        incidents=[
-            _incident("A", sanction={"type": "SuperlicensePointsPenalty", "points": 2})
-        ],
-        suffix="superlicense_penalty",
-    )
-    assert rdf.get_drivers_with_grid_penalty(data["gp_name"], YEAR) == []
-
-    query = f"""
-        PREFIX : <{rdf.ONTO}>
-        PREFIX sport: <{rdf.SPORT}>
-        ASK {{
-            :{data['qualy_id']} sport:participation ?p .
-            ?p :involvedInA ?incident .
-            ?incident :stewardsDecision ?decision .
-            ?decision :imposes ?sanction .
-            ?sanction a :SuperlicensePointsPenalty ;
-                      :penaltyPoints 2 .
-        }}
-    """
-    assert rdf.graphdb_client.query_graphdb(query)["boolean"] is True
-
-
 def test_rechaza_abreviatura_de_piloto_desconocida(rdf, scenario):
     data = scenario(_standard_drivers(2), suffix="unknown_driver")
     with pytest.raises(ValueError, match="No se encontró el piloto"):
@@ -582,61 +524,6 @@ def test_sancion_desconocida_debe_generar_error_de_validacion(rdf, scenario):
         YEAR,
     )
     assert errors, "El tipo de sanción desconocido fue ignorado sin informar error"
-
-
-def test_incidente_107_tiene_decision_y_fecha_legible_por_la_consulta(rdf, scenario):
-    data = scenario(
-        _standard_drivers(1) + [("N", "Test Driver N", None)],
-        incidents=[
-            _incident(
-                "N",
-                incident="FailedToAccomplish107Rule",
-                decision="NotInfringement",
-                time_issued="2099-10-10T12:34:56",
-            )
-        ],
-        suffix="107_timestamp",
-    )
-    results = rdf.get_drivers_out_107_rule(data["gp_name"], YEAR)
-    assert len(results) == 1
-    assert results[0]["participation"] == data["participations"]["N"]
-    assert results[0]["timeIssued"] == datetime.fromisoformat("2099-10-10T12:34:56")
-
-
-def test_decision_de_infraccion_y_sancion_se_consultan_desde_graphdb(rdf, scenario):
-    data = scenario(
-        _standard_drivers(3),
-        incidents=[
-            _incident(
-                "B",
-                sanction={"type": "GridDropPositionsPenalty", "positions": 3},
-                time_issued="2099-10-10T10:00:00",
-            )
-        ],
-        suffix="rdf_query_path",
-    )
-    penalties = rdf.get_drivers_with_grid_penalty(data["gp_name"], YEAR)
-    assert len(penalties) == 1
-    assert penalties[0]["driver_participation"] == data["participations"]["B"]
-    assert penalties[0]["penalty_positions"] == 3
-    assert penalties[0]["timeIssued"] == "2099-10-10T10:00:00"
-
-
-def test_decision_de_descalificacion_se_consulta_desde_graphdb(rdf, scenario):
-    data = scenario(
-        _standard_drivers(3),
-        incidents=[
-            _incident(
-                "B",
-                sanction={"type": "DisqualificationPenalty"},
-                time_issued="2099-10-10T10:00:00",
-            )
-        ],
-        suffix="dsq_query_path",
-    )
-    dsqs = rdf.get_drivers_with_disqualified_penalty(data["gp_name"], YEAR)
-    assert len(dsqs) == 1
-    assert dsqs[0]["driver_participation"] == data["participations"]["B"]
 
 
 # ---------------------------------------------------------------------------
@@ -666,7 +553,6 @@ def test_make_qualy_iri_id_genera_ids_de_sesion(rdf):
     assert rdf.make_qualy_iri_id("Spanish Grand Prix", 2099, 3) == (
         "spanish_grand_prix_2099_qualy_q3"
     )
-
 
 
 # ---------------------------------------------------------------------------

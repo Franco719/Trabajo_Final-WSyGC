@@ -762,51 +762,66 @@ class RDFClient:
             case "GridDropPositionsPenalty":
                 try:
                     positions = int(sanction_data["positions"])
-                    if positions > 0:
-                        triples.append(f"""
-                            :{sanction_id} a :GridDropPositionsPenalty ;
-                                :penaltyPositions "{positions}"^^xsd:integer .
+                except (ValueError, TypeError):
+                    raise ValueError(
+                        "Las posiciones de penalización deben estar expresadas numéricamente"
+                    )
 
-                            :{decision_id}
-                                :imposes :{sanction_id} .
-                        """)
-                    else:
-                         raise ValueError (f"Las posiciones de penalización deben ser un número positivo mayor a 0")
-                except ValueError:
-                    raise ValueError(f"Las posiciones de penalización deben estar expresadas numéricamente")
+                if positions <= 0:
+                    raise ValueError(
+                        "Las posiciones de penalización deben ser un número positivo mayor a 0"
+                    )
+
+                triples.append(f"""
+                    :{sanction_id} a :GridDropPositionsPenalty ;
+                        :penaltyPositions "{positions}"^^xsd:integer .
+
+                    :{decision_id}
+                        :imposes :{sanction_id} .
+                """)
 
             case "TimePenalty":
                 try:
-                    seconds = (sanction_data["seconds"])
-                    if seconds > 0:
-                        triples.append(f"""
-                            :{sanction_id} a :TimePenalty ;
-                                :penaltySeconds "{seconds}"^^xsd:decimal .
+                    seconds = int(sanction_data["seconds"])
+                except (ValueError, TypeError):
+                    raise ValueError(
+                        "Los segundos de penalización deben estar expresados numéricamente"
+                    )
+                    
+                if seconds <= 0:
+                    raise ValueError(
+                        "Los segundos de penalización deben ser un número positivo mayor a 0"
+                    )
+                
+                triples.append(f"""
+                    :{sanction_id} a :TimePenalty ;
+                        :penaltySeconds "{seconds}"^^xsd:decimal .
 
-                            :{decision_id}
-                                :imposes :{sanction_id} .
-                        """)
-                    else:
-                        raise ValueError (f"Los segundos de penalización deben ser un número positivo mayor a 0")
-                except ValueError:
-                    raise ValueError(f"Los segundos de penalidad deben estar expresados numéricamente")
+                    :{decision_id}
+                        :imposes :{sanction_id} .
+                """)
 
             case "SuperlicensePointsPenalty":
                 try:
                     points = int(sanction_data["points"])
-                    if points > 0:
-                        triples.append(f"""
-                            :{sanction_id} a :SuperlicensePointsPenalty ;
-                                :penaltyPoints "{points}"^^xsd:integer .
+                except (ValueError, TypeError):
+                    raise ValueError(
+                        "Los puntos de penalización en la superlicencia deben estar expresados numéricamente"
+                    )
+                    
+                if points <= 0:
+                    raise ValueError(
+                        "Los puntos de penalización en la superlicencia deben ser un número positivo mayor a 0"
+                    )
+                
+                triples.append(f"""
+                    :{sanction_id} a :SuperlicensePointsPenalty ;
+                        :penaltyPoints "{points}"^^xsd:integer .
 
-                            :{decision_id}
-                                :imposes :{sanction_id} .
-                        """)
-                    else:
-                        raise ValueError(f"Los puntos de penalizacion en la superlicencia deben ser un número mayor a 0")
-                except ValueError:
-                    raise ValueError(f"Los puntos de penalizacion en la superlicencia deben estar expresados numéricamente")
-
+                    :{decision_id}
+                        :imposes :{sanction_id} .
+                """)
+                    
             case "DisqualificationPenalty":
                 triples.append(f"""
                     :{sanction_id} a :DisqualificationPenalty .
@@ -815,7 +830,7 @@ class RDFClient:
                         :imposes :{sanction_id} .
                 """)
             
-            case None:
+            case _:
                 raise ValueError(
                     f"Tipo de sanción desconocido: {sanction_type}"
                 )
@@ -1111,6 +1126,8 @@ class RDFClient:
         # 3. Agregar los pilotos sin posición por el 107 % o falta de tiempo 
         # Evitar duplicados si ya aparecen en otra consulta
         existing_ids = {driver["participation"] for driver in grid}
+        
+        drivers_without_position.sort(key=lambda driver: driver["timeIssued"])
 
         for driver in drivers_without_position:
             participation = driver["participation"]
