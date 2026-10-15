@@ -37,7 +37,9 @@ def load_grid(season: int):
             rdf_client.add_driver_with_team(
                 driver["name"],
                 team["name"],
-                parrilla["season"]
+                parrilla["season"],
+                driver["wikidata_uri"],
+                team["wikidata_uri"]
             )
 
     return f"La parrila inicial para la temporada {season} de la Formula 1 fue añadida al grafo"

@@ -1,4 +1,4 @@
-from rdflib import Namespace, Literal, Graph
+from rdflib import Namespace, Literal, Graph,  URIRef
 from rdflib.namespace import OWL, RDF, RDFS, XSD
 from src.FastF1_Client import FastF1QualifyClient
 from src.graphdb_client import GraphDBClient
@@ -6,6 +6,7 @@ from datetime import datetime
 import re
 import unicodedata
 import pandas as pd
+import requests
 
 
 class RDFClient:
@@ -17,6 +18,19 @@ class RDFClient:
 
     ONTO = Namespace("http://www.semanticweb.org/user/ontologies/2026/8/untitled-ontology-9/")
     SPORT = Namespace("https://sportschema.org/ontologies/main/")
+    WIKIDATA_API = "https://www.wikidata.org/w/api.php"
+
+    # Etiquetas aceptadas para las ocupaciones de un piloto.
+    DRIVER_OCCUPATIONS = {
+        "formula one driver",
+        "racing driver",
+        "racing automobile driver",
+    }
+
+    # Etiqueta aceptada para el tipo de un equipo.
+    TEAM_TYPES = {
+        "formula one team",
+    }
 
 
     def __init__(self, gdb_client = None):
@@ -26,6 +40,152 @@ class RDFClient:
 
     def clear_drivers_dict(self):
         self.drivers_dict = {}
+
+
+    def normalize_label(self, value: str) -> str:
+        value = unicodedata.normalize("NFKD", value.casefold())
+        value = "".join(
+            char for char in value
+            if not unicodedata.combining(char)
+        )
+        return " ".join(value.split())
+
+
+    def find_wikidata_reference(self, name: str, entity_type: str) -> str | None:
+        """
+        Busca una entidad en Wikidata y devuelve su URI si encuentra
+        un candidato único cuyo nombre y propiedades sean compatibles.
+
+        entity_type: 'driver' o 'team'
+        """
+        if entity_type not in {"driver", "team"}:
+            raise ValueError("Tipo de entidad desconocido.")
+
+        expected_labels = (
+            self.DRIVER_OCCUPATIONS
+            if entity_type == "driver"
+            else self.TEAM_TYPES
+        )
+
+        try:
+            # 1. Buscar candidatos por nombre.
+            response = requests.get(
+                self.WIKIDATA_API,
+                params={
+                    "action": "wbsearchentities",
+                    "search": name,
+                    "language": "en",
+                    "uselang": "en",
+                    "type": "item",
+                    "limit": 10,
+                    "format": "json",
+                },
+                headers={
+                    "User-Agent": "F1SemanticWebProject/1.0"
+                },
+                timeout=15,
+            )
+            response.raise_for_status()
+
+            candidates = response.json().get("search", [])
+            expected_name = self.normalize_label(name)
+
+            # Solo consideramos coincidencias exactas de etiqueta.
+            candidates = [
+                item for item in candidates
+                if self.normalize_label(item.get("label", "")) == expected_name
+            ]
+
+            if not candidates:
+                return None
+
+            valid_candidates = []
+
+            # 2. Recuperar las propiedades de los candidatos.
+            for candidate in candidates:
+                qid = candidate["id"]
+
+                response = requests.get(
+                    self.WIKIDATA_API,
+                    params={
+                        "action": "wbgetentities",
+                        "ids": qid,
+                        "props": "labels|claims",
+                        "languages": "en",
+                        "format": "json",
+                    },
+                    headers={
+                        "User-Agent": "F1SemanticWebProject/1.0"
+                    },
+                    timeout=15,
+                )
+                response.raise_for_status()
+
+                entity = response.json().get("entities", {}).get(qid)
+
+                if not entity or "missing" in entity:
+                    continue
+
+                claims = entity.get("claims", {})
+
+                # P106 = occupation; P31 = instance of.
+                property_id = "P106" if entity_type == "driver" else "P31"
+
+                referenced_qids = {
+                    statement["mainsnak"]["datavalue"]["value"]["id"]
+                    for statement in claims.get(property_id, [])
+                    if statement.get("mainsnak", {}).get("snaktype") == "value"
+                    and statement.get("mainsnak", {}).get("datavalue", {}).get("type")
+                        == "wikibase-entityid"
+                }
+
+                if not referenced_qids:
+                    continue
+
+                # 3. Consultar las etiquetas de las ocupaciones o tipos.
+                response = requests.get(
+                    self.WIKIDATA_API,
+                    params={
+                        "action": "wbgetentities",
+                        "ids": "|".join(referenced_qids),
+                        "props": "labels",
+                        "languages": "en",
+                        "format": "json",
+                    },
+                    headers={
+                        "User-Agent": "F1SemanticWebProject/1.0"
+                    },
+                    timeout=15,
+                )
+                response.raise_for_status()
+
+                referenced_entities = response.json().get("entities", {})
+
+                labels = {
+                    self.normalize_label(
+                        data.get("labels", {}).get("en", {}).get("value", "")
+                    )
+                    for data in referenced_entities.values()
+                }
+
+                # 4. Verificar que sea un piloto o un equipo de F1.
+                if labels & expected_labels:
+                    valid_candidates.append(qid)
+
+            # No elegir arbitrariamente si hay varios candidatos.
+            valid_candidates = list(dict.fromkeys(valid_candidates))
+
+            if len(valid_candidates) != 1:
+                return None
+
+            return (
+                f"https://www.wikidata.org/entity/"
+                f"{valid_candidates[0]}"
+            )
+
+        except requests.RequestException as error:
+            print(f"No se pudo consultar Wikidata para '{name}': {error}")
+            return None
 
 
     # PROBADO: FUNCIONA
@@ -164,11 +324,31 @@ class RDFClient:
 
         return query_result["boolean"] 
 
-    # PROBADO: FUNCIONA
-    def add_driver(self, driver_name: str):
-        """Insert a driver in the graph and returns the id generated to insert it in the graph"""
+
+    def add_driver(self, driver_name: str, wikidata_uri: str | None = None):
+        """Insert a driver and optionally link it to Wikidata."""
         driver_id = self.make_iri_id(driver_name)
-        #driver_iri = f"{self.ONTO}{driver_id}"
+
+        # Si no se proporciona la URI, intentar buscarla.
+        if wikidata_uri is None:
+            wikidata_uri = self.find_wikidata_reference(
+                driver_name,
+                "driver",
+            )
+
+        same_as = ""
+
+        if wikidata_uri:
+            if not wikidata_uri.startswith(
+                "https://www.wikidata.org/entity/Q"
+            ):
+                raise ValueError("URI de Wikidata inválida.")
+
+            same_as = f"""
+                <{self.ONTO}{driver_id}>
+                    <http://www.w3.org/2002/07/owl#sameAs>
+                    <{wikidata_uri}> .
+            """
 
         insert_driver = f"""
             PREFIX : <{self.ONTO}>
@@ -176,7 +356,9 @@ class RDFClient:
 
             INSERT DATA {{
                 :{driver_id} a :F1Driver ;
-                                rdfs:label "{driver_name}" .
+                            rdfs:label {Literal(driver_name).n3()} .
+
+                {same_as}
             }}
         """
 
@@ -184,11 +366,30 @@ class RDFClient:
 
         return driver_id
 
-    # PROBADO: FUNCIONA
-    def add_team(self, team_name: str):
-        """Insert a team in the graph and returns the id generated to insert it in the graph"""
+
+    def add_team(self, team_name: str, wikidata_uri: str | None = None):
+        """Insert a team and optionally link it to Wikidata."""
         team_id = self.make_iri_id(team_name)
-        #team_iri = f"{self.ONTO}{team_id}"
+
+        if wikidata_uri is None:
+            wikidata_uri = self.find_wikidata_reference(
+                team_name,
+                "team",
+            )
+
+        same_as = ""
+
+        if wikidata_uri:
+            if not wikidata_uri.startswith(
+                "https://www.wikidata.org/entity/Q"
+            ):
+                raise ValueError("URI de Wikidata inválida.")
+
+            same_as = f"""
+                <{self.ONTO}{team_id}>
+                    <http://www.w3.org/2002/07/owl#sameAs>
+                    <{wikidata_uri}> .
+            """
 
         insert_team = f"""
             PREFIX : <{self.ONTO}>
@@ -197,7 +398,9 @@ class RDFClient:
 
             INSERT DATA {{
                 :{team_id} a sport:Team ;
-                                rdfs:label "{team_name}" .
+                        rdfs:label {Literal(team_name).n3()} .
+
+                {same_as}
             }}
         """
 
@@ -205,17 +408,65 @@ class RDFClient:
 
         return team_id
 
+    """# PROBADO: FUNCIONA
+    def add_driver(self, driver_name: str):
+        "Insert a driver in the graph and returns the id generated to insert it in the graph"
+        driver_id = self.make_iri_id(driver_name)
+        #driver_iri = f"{self.ONTO}{driver_id}"
+
+        insert_driver = f"
+            PREFIX : <{self.ONTO}>
+            PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+            INSERT DATA {{
+                :{driver_id} a :F1Driver ;
+                                rdfs:label "{driver_name}" .
+            }}
+        "
+
+        self.graphdb_client.update_graphdb(insert_driver)
+
+        return driver_id
+
     # PROBADO: FUNCIONA
-    def search_driver(self, driver_name: str):
+    def add_team(self, team_name: str):
+        "Insert a team in the graph and returns the id generated to insert it in the graph"
+        team_id = self.make_iri_id(team_name)
+        #team_iri = f"{self.ONTO}{team_id}"
+
+        insert_team = f"
+            PREFIX : <{self.ONTO}>
+            PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+            PREFIX sport: <https://sportschema.org/ontologies/main/>
+
+            INSERT DATA {{
+                :{team_id} a sport:Team ;
+                                rdfs:label "{team_name}" .
+            }}
+        "
+
+        self.graphdb_client.update_graphdb(insert_team)
+
+        return team_id"""
+
+    # PROBADO: FUNCIONA
+    def search_driver(self, driver_name: str, driver_wd: str = None):
         """Searchs for a driver by his name in the graph and returns the query result from GraphDB"""
+        wd_triple = ""
+        if driver_wd:
+            wd_triple = f"?driver_iri owl:sameAs <{driver_wd}> ."
+        
         query = f"""
             PREFIX : <{self.ONTO}>
             PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+            PREFIX owl: <http://www.w3.org/2002/07/owl#>
 
             SELECT ?driver_iri
             WHERE {{
                 ?driver_iri a :F1Driver ;
                             rdfs:label ?driver_name .
+
+                {wd_triple}
 
                 FILTER(LCASE(STR(?driver_name)) = LCASE("{driver_name}"))
             }}
@@ -225,16 +476,23 @@ class RDFClient:
         return self.graphdb_client.query_graphdb(query)
 
     # PROBADO: FUNCIONA
-    def search_team(self, team_name: str):
+    def search_team(self, team_name: str, team_wd: str = None):
         """Searchs for a team by his name in the graph and returns the query result from GraphDB"""
+        wd_triple = ""
+        if team_wd:
+            wd_triple = f"?team_iri owl:sameAs <{team_wd}> ."
+
         query = f"""
             PREFIX sport: <{self.SPORT}>
             PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+            PREFIX owl: <http://www.w3.org/2002/07/owl#>
 
             SELECT ?team_iri
             WHERE {{
                 ?team_iri a sport:Team ;
                             rdfs:label ?team_name .
+
+                {wd_triple}
 
                 FILTER(LCASE(STR(?team_name)) = LCASE("{team_name}"))
             }}
@@ -290,21 +548,21 @@ class RDFClient:
           
     # PROBADO: FUNCIONA
     # DEBERIA ESTAR EN MAIN, PERO BUENO, "COSAS QUE PASAN"
-    def add_driver_with_team(self, driver_name: str, team_name: str , season: int):
+    def add_driver_with_team(self, driver_name: str, team_name: str , season: int, driver_wd_uri: str = None, team_wd_uri: str = None):
         """Insert a driver, a team and the membership between them for a season, even if neither the driver, the team or the season exists in the graph.
             Returns the IRI of the driver, the team, and the membership
         """
         # 1. Buscar el equipo existente
-        result = self.search_team(team_name)
+        result = self.search_team(team_name, team_wd_uri)
 
         if not result["results"]["bindings"]:
-            self.add_team(team_name)
+            self.add_team(team_name, team_wd_uri)
 
         # 2. Buscar si ya existe el piloto
-        result = self.search_driver(driver_name)
+        result = self.search_driver(driver_name, driver_wd_uri)
 
         if not result["results"]["bindings"]:
-            self.add_driver(driver_name)
+            self.add_driver(driver_name, driver_wd_uri)
 
         # 3. Verificar si ya existe la temporada
         if not self.f1_season_exists(season):
@@ -923,12 +1181,52 @@ class RDFClient:
             for row in result["results"]["bindings"]
         ]
 
-    
+
     def get_qualy_positions(self, gp_name: str, year: int):
-        """Obtains the drivers and his positions in a qualyfing"""
+        """Obtains the local drivers and their qualifying positions."""
         qualy_id = self.make_qualy_event_iri_id(gp_name, year)
 
         query = f"""
+            PREFIX : <{self.ONTO}>
+            PREFIX sport: <{self.SPORT}>
+            PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+            SELECT DISTINCT ?driver_participation ?driver_iri ?driver ?qualy_position
+            WHERE {{
+                :{qualy_id} sport:participation ?driver_participation .
+
+                ?driver_participation a sport:IndividualParticipation ;
+                    :qualifyingPosition ?qualy_position ;
+                    sport:participationBy ?driver_iri .
+
+                ?driver_iri a :F1Driver ;
+                    rdfs:label ?driver .
+
+                FILTER(
+                    STRSTARTS(STR(?driver_iri), "{self.ONTO}")
+                )
+            }}
+            ORDER BY ASC(?qualy_position)
+        """
+
+        result = self.graphdb_client.query_graphdb(query)
+
+        return [
+            {
+                "driver_participation": row["driver_participation"]["value"],
+                #"driver_iri": row["driver_iri"]["value"],
+                "driver": row["driver"]["value"],
+                "qualy_position": int(row["qualy_position"]["value"]),
+            }
+            for row in result["results"]["bindings"]
+        ]
+
+    """
+    def get_qualy_positions(self, gp_name: str, year: int):
+        "Obtains the drivers and his positions in a qualyfing"
+        qualy_id = self.make_qualy_event_iri_id(gp_name, year)
+
+        query = f"
             PREFIX : <{self.ONTO}>
             PREFIX sport: <{self.SPORT}>
             PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
@@ -945,7 +1243,7 @@ class RDFClient:
                     rdfs:label ?driver .
             }}
             ORDER BY ASC(?qualy_position)
-        """
+        "
 
         result = self.graphdb_client.query_graphdb(query)
 
@@ -956,7 +1254,7 @@ class RDFClient:
                 "qualy_position": int(row["qualy_position"]["value"]),
             }
             for row in result["results"]["bindings"]
-        ]
+        ]"""
 
 
     def get_drivers_out_107_rule(self, gp_name: str, year: int):

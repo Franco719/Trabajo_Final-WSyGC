@@ -4,131 +4,161 @@
   "teams": [
     {
       "name": "Red Bull Racing",
+      "wikidata_uri": "https://www.wikidata.org/entity/Q173663",
       "drivers": [
         {
           "name": "Max Verstappen",
-          "abbreviation": "VER"
+          "abbreviation": "VER",
+          "wikidata_uri": "https://www.wikidata.org/entity/Q2239218"
         },
         {
           "name": "Sergio Perez",
-          "abbreviation": "PER"
+          "abbreviation": "PER",
+          "wikidata_uri": "https://www.wikidata.org/entity/Q82805"
         }
       ]
     },
     {
       "name": "Mercedes",
+      "wikidata_uri": "https://www.wikidata.org/entity/Q172721",
       "drivers": [
         {
           "name": "Lewis Hamilton",
-          "abbreviation": "HAM"
+          "abbreviation": "HAM",
+          "wikidata_uri": "https://www.wikidata.org/entity/Q9673"
         },
         {
           "name": "George Russell",
-          "abbreviation": "RUS"
+          "abbreviation": "RUS",
+          "wikidata_uri": "https://www.wikidata.org/entity/Q17319645"
         }
       ]
     },
     {
       "name": "Ferrari",
+      "wikidata_uri": "https://www.wikidata.org/entity/Q169898",
       "drivers": [
         {
           "name": "Charles Leclerc",
-          "abbreviation": "LEC"
+          "abbreviation": "LEC",
+          "wikidata_uri": "https://www.wikidata.org/entity/Q17541912"
         },
         {
           "name": "Carlos Sainz",
-          "abbreviation": "SAI"
+          "abbreviation": "SAI",
+          "wikidata_uri": "https://www.wikidata.org/entity/Q544856"
         }
       ]
     },
     {
       "name": "McLaren",
+      "wikidata_uri": "https://www.wikidata.org/entity/Q172030",
       "drivers": [
         {
           "name": "Lando Norris",
-          "abbreviation": "NOR"
+          "abbreviation": "NOR",
+          "wikidata_uri": "https://www.wikidata.org/entity/Q22007193"
         },
         {
           "name": "Oscar Piastri",
-          "abbreviation": "PIA"
+          "abbreviation": "PIA",
+          "wikidata_uri": "https://www.wikidata.org/entity/Q28741262"
         }
       ]
     },
     {
       "name": "Aston Martin",
+      "wikidata_uri": "https://www.wikidata.org/entity/Q104620704",
       "drivers": [
         {
           "name": "Fernando Alonso",
-          "abbreviation": "ALO"
+          "abbreviation": "ALO",
+          "wikidata_uri": "https://www.wikidata.org/entity/Q10514"
         },
         {
           "name": "Lance Stroll",
-          "abbreviation": "STR"
+          "abbreviation": "STR",
+          "wikidata_uri": "https://www.wikidata.org/entity/Q16238921"
         }
       ]
     },
     {
       "name": "Alpine",
+      "wikidata_uri": "https://www.wikidata.org/entity/Q98930155",
       "drivers": [
         {
           "name": "Esteban Ocon",
-          "abbreviation": "OCO"
+          "abbreviation": "OCO",
+          "wikidata_uri": "https://www.wikidata.org/entity/Q15074165"
         },
         {
           "name": "Pierre Gasly",
-          "abbreviation": "GAS"
+          "abbreviation": "GAS",
+          "wikidata_uri": "https://www.wikidata.org/entity/Q11816647"
         }
       ]
     },
     {
       "name": "Williams",
+      "wikidata_uri": "https://www.wikidata.org/entity/Q171337",
       "drivers": [
         {
           "name": "Alexander Albon",
-          "abbreviation": "ALB"
+          "abbreviation": "ALB",
+          "wikidata_uri": "https://www.wikidata.org/entity/Q16149172"
         },
         {
           "name": "Logan Sargeant",
-          "abbreviation": "SAR"
+          "abbreviation": "SAR",
+          "wikidata_uri": "https://www.wikidata.org/entity/Q28037494"
         }
       ]
     },
     {
       "name": "Visa Cash App RB",
+      "wikidata_uri": "https://www.wikidata.org/entity/Q124350606",
       "drivers": [
         {
           "name": "Yuki Tsunoda",
-          "abbreviation": "TSU"
+          "abbreviation": "TSU",
+          "wikidata_uri": "https://www.wikidata.org/entity/Q59209579"
         },
         {
           "name": "Daniel Ricciardo",
-          "abbreviation": "RIC"
+          "abbreviation": "RIC",
+          "wikidata_uri": "https://www.wikidata.org/entity/Q82816"
         }
       ]
     },
     {
       "name": "Kick Sauber",
+      "wikidata_uri": "https://www.wikidata.org/entity/Q171335",
       "drivers": [
         {
           "name": "Valtteri Bottas",
-          "abbreviation": "BOT"
+          "abbreviation": "BOT",
+          "wikidata_uri": "https://www.wikidata.org/entity/Q138745"
         },
         {
           "name": "Zhou Guanyu",
-          "abbreviation": "ZHO"
+          "abbreviation": "ZHO",
+          "wikidata_uri": "https://www.wikidata.org/entity/Q17327107"
         }
       ]
     },
     {
       "name": "Haas F1 Team",
+      "wikidata_uri": "https://www.wikidata.org/entity/Q16300222",
       "drivers": [
         {
           "name": "Kevin Magnussen",
-          "abbreviation": "MAG"
+          "abbreviation": "MAG",
+          "wikidata_uri": "https://www.wikidata.org/entity/Q1740212"
         },
         {
           "name": "Nico Hulkenberg",
-          "abbreviation": "HUL"
+          "abbreviation": "HUL",
+          "wikidata_uri": "https://www.wikidata.org/entity/Q76547"
         }
       ]
     }
