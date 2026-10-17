@@ -536,7 +536,7 @@ class RDFClient:
             INSERT DATA {{
                 :{self.make_iri_id(driver_name)} sport:membershipOf sport:{membership_id} .
 
-                sport:{membership_id} a sport:TeamMembership ;
+                :{membership_id} a sport:TeamMembership ;
                                     sport:member :{self.make_iri_id(team_name)} ;
                                     sport:competitionMembership :{self.make_season_iri_id(season)} . 
             }}
@@ -799,6 +799,7 @@ class RDFClient:
                     "incident": "FailedToAccomplish107Rule",
                     "label": "Failed to reach a lap under 107 percent of fastest lap",
                     "timeIssued": "2026-10-09T10:05:00",
+                    "decision": None
                 })
 
             else:
@@ -893,7 +894,7 @@ class RDFClient:
 
         self.graphdb_client.update_graphdb(query)
 
-    # PROBADO: FUNCIONA (AL MENOS EL INICDENTE DEL 107% DE add_qualy_result)
+    # PROBADO: FUNCIONA
     def add_infringements(self, infringements, gp_name: str, year: int):
         """Insert infrigements commited by drivers in a Qualy event. Receives the infragements and the Qualy id 
         where there where commited. Returns the query result from GraphDB"""
@@ -959,6 +960,8 @@ class RDFClient:
                     :determines :{infringement_id} ;
                     :timeIssued "{infringement_data["timeIssued"]}"^^xsd:dateTime .
 
+                :{infringement_id} a :DecisionOutcome .
+
                 :{incident_id}
                     :stewardsDecision :{decision_id} .
 
@@ -970,16 +973,13 @@ class RDFClient:
             
             if infringement_data.get("decision") == f"Infringement":
                 triples.append(f"""
-                    :{infringement_id} a :DecisionOutcome ,
-                                            :Infringement ;
+                    :{infringement_id} a :Infringement ;
                         :committedBy :{participation_id} .
                 """)
 
             elif infringement_data.get("decision") == f"NotInfringement":
                 triples.append(f"""
-                    :{infringement_id} a :DecisionOutcome ,
-                                        :NotInfringement ;
-                        :committedBy :{participation_id} .
+                    :{infringement_id} a :NotInfringement .
                 """)
 
             # -----------------------------
@@ -1266,7 +1266,7 @@ class RDFClient:
             PREFIX sport: <{self.SPORT}>
             PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
 
-            SELECT ?driver_participation ?timeIssued
+            SELECT ?driver_participation ?timeIssued ?decision_outcome
             WHERE {{
                 :{qualy_id} sport:participation ?driver_participation .
 
@@ -1275,7 +1275,8 @@ class RDFClient:
                 ?trackIncident a :FailedToAccomplish107Rule ;
                         :stewardsDecision ?decision .
 
-                ?decision :timeIssued ?timeIssued .
+                ?decision :timeIssued ?timeIssued ;
+                    :determines ?decision_outcome .
             }}
         """
 
@@ -1285,6 +1286,7 @@ class RDFClient:
             {
                 "participation": row["driver_participation"]["value"],
                 "timeIssued": datetime.fromisoformat(row["timeIssued"]["value"]),
+                "decision_outcome": row["decision_outcome"]["value"],
             }
             for row in result["results"]["bindings"]
         ]
@@ -1350,8 +1352,8 @@ class RDFClient:
             for row in result["results"]["bindings"]
         ]
 
-
-    def add_provisional_grid(self, gp_name: str, year: int):
+     # Por ahora los pilotos que no cumplen la regla los agrego, ya que generalmente los dejan largar
+    def add_provisional_grid(self, gp_name: str, year: int, add_107: bool = True):
         """Adds the provisional grid for a given Grand Prix"""
         if not self.qualy_session_exists(gp_name, year):
             raise ValueError(
@@ -1365,12 +1367,11 @@ class RDFClient:
 
         if self.check_provisional_grid(gp_name, year):
             self.delete_provisional_grid(gp_name, year)
-        
+
+        triples = []
         qualifying_results = self.get_qualy_positions(gp_name, year)
         penalties = self.get_drivers_with_grid_penalty(gp_name, year)
-        # Por ahora los pilotos desclasificados los agrego, ya que generalmente se los deja largar  
         disqualified_drivers = self.get_drivers_with_disqualified_penalty(gp_name, year)
-        # Por ahora los pilotos que no cumplen la regla los agrego, ya que generalmente los dejan largar
         drivers_without_position = self.get_drivers_out_107_rule(gp_name, year)
 
         disqualified_ids = {
@@ -1424,18 +1425,30 @@ class RDFClient:
         # 3. Agregar los pilotos sin posición por el 107 % o falta de tiempo 
         # Evitar duplicados si ya aparecen en otra consulta
         existing_ids = {driver["participation"] for driver in grid}
-        
+
         drivers_without_position.sort(key=lambda driver: driver["timeIssued"])
 
         for driver in drivers_without_position:
-            participation = driver["participation"]
 
-            if participation not in existing_ids and participation not in disqualified_ids:
-                grid.append({
-                    "participation": participation,
-                    "driver": driver.get("driver"),
-                })
-                existing_ids.add(participation)
+            if add_107:
+                participation = driver["participation"]
+
+                decision_outcome = driver["decision_outcome"]
+                triples.append(f"""
+                    <{decision_outcome}> a :NotInfringement .
+                """)
+
+                if participation not in existing_ids and participation not in disqualified_ids:
+                    grid.append({
+                        "participation": participation,
+                        "driver": driver.get("driver"),
+                    })
+                    existing_ids.add(participation)
+            else:
+                decision_outcome = driver["decision_outcome"]
+                triples.append(f"""
+                    <{decision_outcome}> a :Infringement .
+                """)
 
         # 4. Agregar al final los descalificados que pueden largar
         for driver in disqualified_drivers:
@@ -1449,8 +1462,6 @@ class RDFClient:
                 existing_ids.add(participation)
 
         # 5. Asignar posiciones consecutivas a la lista completa
-        triples = []
-
         for position, driver in enumerate(grid, start=1):
             driver["provisional_position"] = position
 

@@ -65,7 +65,7 @@
 :lapNumber rdf:type owl:DatatypeProperty ,
                     owl:FunctionalProperty ;
            rdfs:domain :Lap ;
-           rdfs:range xsd:decimal .
+           rdfs:range xsd:integer .
 
 
 ###  http://www.semanticweb.org/user/ontologies/2026/8/untitled-ontology-9/lapTime
@@ -103,20 +103,20 @@
 ###  http://www.semanticweb.org/user/ontologies/2026/8/untitled-ontology-9/provisionalPosition
 :provisionalPosition rdf:type owl:DatatypeProperty ;
                      rdfs:domain sport:IndividualParticipation ;
-                     rdfs:range xsd:decimal .
+                     rdfs:range xsd:integer .
 
 
 ###  http://www.semanticweb.org/user/ontologies/2026/8/untitled-ontology-9/qualifyingPosition
 :qualifyingPosition rdf:type owl:DatatypeProperty ,
                              owl:FunctionalProperty ;
                     rdfs:domain sport:IndividualParticipation ;
-                    rdfs:range xsd:decimal .
+                    rdfs:range xsd:integer .
 
 
 ###  http://www.semanticweb.org/user/ontologies/2026/8/untitled-ontology-9/startingPosition
 :startingPosition rdf:type owl:DatatypeProperty ;
                   rdfs:domain sport:IndividualParticipation ;
-                  rdfs:range xsd:decimal .
+                  rdfs:range xsd:integer .
 
 
 ###  http://www.semanticweb.org/user/ontologies/2026/8/untitled-ontology-9/timeIssued
