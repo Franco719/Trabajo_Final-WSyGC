@@ -1062,9 +1062,10 @@ class RDFClient:
             case "SuperlicensePointsPenalty":
                 try:
                     points = int(sanction_data["points"])
+                    expires = datetime.fromisoformat(sanction_data["expires"])
                 except (ValueError, TypeError):
                     raise ValueError(
-                        "Los puntos de penalización en la superlicencia deben estar expresados numéricamente"
+                        "Los puntos de penalización en la superlicencia deben estar expresados numéricamente, y la fecha debe estar en formato ISO"
                     )
                     
                 if points <= 0:
@@ -1074,10 +1075,10 @@ class RDFClient:
                 
                 triples.append(f"""
                     :{sanction_id} a :SuperlicensePointsPenalty ;
-                        :penaltyPoints "{points}"^^xsd:integer .
+                        :penaltyPoints "{points}"^^xsd:integer ;
+                        :penaltyExpires "{expires}"^^xsd:dateTime .
 
-                    :{decision_id}
-                        :imposes :{sanction_id} .
+                    :{decision_id} :imposes :{sanction_id} .
                 """)
                     
             case "DisqualificationPenalty":
@@ -1491,7 +1492,7 @@ class RDFClient:
 
             ASK {{
                 :{qualy_id} sport:participation ?driver_participation .
-                ?driver_participation :startingPosition ?position .
+                ?driver_participation :finalPosition ?position .
             }}
         """
 
@@ -1507,7 +1508,7 @@ class RDFClient:
 
         for driver in provisional_grid:
             triples.append(f"""
-                <{driver["driver_participation"]}> :startingPosition "{driver["provisional_position"]}"^^xsd:integer .
+                <{driver["driver_participation"]}> :finalPosition "{driver["provisional_position"]}"^^xsd:integer .
             """)
 
         query = f"""

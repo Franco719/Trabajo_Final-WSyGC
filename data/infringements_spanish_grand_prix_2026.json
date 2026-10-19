@@ -85,7 +85,8 @@
         "timeIssued": "2026-10-09T10:48:00",
         "sanction": {
             "type": "SuperlicensePointsPenalty",
-            "points": 1
+            "points": 1,
+            "expires": "2027-10-09T10:48:00"
         }
     }
 ]

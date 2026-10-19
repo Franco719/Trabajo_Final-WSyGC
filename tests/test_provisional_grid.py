@@ -42,7 +42,7 @@ def scenario(rdf):
     Factory para preparar escenarios aislados.
 
     drivers:
-        lista de (abreviatura, nombre, posición). posición=None representa
+        Lista de (abreviatura, nombre, posición). posición=None representa
         una participación sin qualifyingPosition.
     """
     created = []

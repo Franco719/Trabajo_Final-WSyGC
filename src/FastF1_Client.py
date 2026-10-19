@@ -8,6 +8,8 @@ class FastF1QualifyClient:
 
     def __init__(self, gp: str, year: int):
         self.qualy_session = fastf1.get_session(year, gp, "Q")
+        if not self.qualy_session:
+            self = None
 
 
     def get_event_name(self) -> str:
