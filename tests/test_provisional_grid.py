@@ -1,6 +1,4 @@
 """
-Suite de integración para RDFClient + GraphDB.
-
 IMPORTANTE:
 - Ejecutar contra un repositorio GraphDB de pruebas, NO contra el grafo de producción.
 - Ajustar la importación de RDFClient si el módulo no es src.rdf_builder.
@@ -8,7 +6,7 @@ IMPORTANTE:
 - Requiere pytest y que GraphDB esté disponible mediante la configuración de GraphDBClient.
 
 Ejecución:
-    pytest -v tests/test_provisional_grid.py
+    poetry shell --> pytest
 
 Estas pruebas consultan el grafo real: no reemplazan GraphDB por mocks.
 """
@@ -107,8 +105,6 @@ def scenario(rdf):
 
         if incidents:
             errors = rdf.add_infringements(incidents, gp_name, YEAR)
-            # Si se desean probar sanciones inválidas, el caller puede inspeccionar
-            # el retorno de add_infringements por separado.
         else:
             errors = []
 
@@ -307,12 +303,11 @@ def test_sanciones_con_mismo_instante_no_generan_posiciones_duplicadas(rdf, scen
         suffix="same_timestamp",
     )
     rdf.add_provisional_grid(data["gp_name"], YEAR)
-    # No se impone un orden entre sanciones simultáneas: SPARQL no garantiza
-    # orden entre filas con el mismo timeIssued. Sí exigimos integridad de la grilla.
+    # No se impone un orden entre sanciones simultáneas.
     _assert_contiguous_grid(rdf, data, 6)
 
 
-def test_descalificado_termina_al_final(rdf, scenario):
+def test_desclasificado_termina_al_final(rdf, scenario):
     data = scenario(
         _standard_drivers(5),
         incidents=[
@@ -325,7 +320,7 @@ def test_descalificado_termina_al_final(rdf, scenario):
     _assert_contiguous_grid(rdf, data, 5)
 
 
-def test_descalificacion_prevalece_sobre_penalizacion_de_puestos(rdf, scenario):
+def test_desclasificacion_prevalece_sobre_penalizacion_de_puestos(rdf, scenario):
     data = scenario(
         _standard_drivers(5),
         incidents=[
@@ -487,8 +482,8 @@ def test_penalizacion_de_puestos_invalida_no_se_inserta(rdf, scenario, sanction)
     [
         {"type": "TimePenalty", "seconds": 0},
         {"type": "TimePenalty", "seconds": -1},
-        {"type": "SuperlicensePointsPenalty", "points": 0},
-        {"type": "SuperlicensePointsPenalty", "points": -1},
+        {"type": "SuperlicensePointsPenalty", "points": 0, "expires": "2027-10-09T10:48:00"},
+        {"type": "SuperlicensePointsPenalty", "points": -1, "expires": "2027-10-09T10:50:00"},
     ],
 )
 def test_sanciones_con_valores_no_positivos_se_rechazan(rdf, scenario, sanction):
@@ -578,7 +573,7 @@ def test_add_starting_grid_copia_las_posiciones_provisionales(rdf, scenario):
         SELECT ?participation ?position
         WHERE {{
             :{data['qualy_id']} sport:participation ?participation .
-            ?participation :startingPosition ?position .
+            ?participation :finalPosition ?position .
         }}
     """
     result = rdf.graphdb_client.query_graphdb(query)["results"]["bindings"]
@@ -616,7 +611,7 @@ def test_parrillas_de_gp_distintos_no_comparten_posiciones_de_salida(rdf, scenar
             SELECT ?participation ?position
             WHERE {{
                 :{data['qualy_id']} sport:participation ?participation .
-                ?participation :startingPosition ?position .
+                ?participation :finalPosition ?position .
             }}
         """
         rows = rdf.graphdb_client.query_graphdb(query)["results"]["bindings"]
@@ -647,7 +642,7 @@ def test_calcular_grilla_provisional_no_modifica_una_grilla_de_salida_ya_generad
         SELECT ?participation ?position
         WHERE {{
             :{data['qualy_id']} sport:participation ?participation .
-            ?participation :startingPosition ?position .
+            ?participation :finalPosition ?position .
         }}
     """
     before = sorted(
