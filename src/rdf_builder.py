@@ -325,6 +325,22 @@ class RDFClient:
         return query_result["boolean"] 
 
 
+    def same_as_exists(self, wd_uri: str):
+        """Checks if a owl:sameAs triple already exists for the value sended"""
+        query = f"""
+            PREFIX owl: <http://www.w3.org/2002/07/owl#>
+
+            ASK {{
+                ?element owl:sameAs <{wd_uri}>
+            }}
+        """
+
+        query_result = self.graphdb_client.query_graphdb(query)
+        
+        return query_result["boolean"] 
+
+
+
     def add_driver(self, driver_name: str, wikidata_uri: str | None = None):
         """Insert a driver and optionally link it to Wikidata."""
         driver_id = self.make_iri_id(driver_name)
@@ -336,6 +352,9 @@ class RDFClient:
                 "driver",
             )
 
+            if self.same_as_exists(wikidata_uri):
+                raise ValueError(f"La entidad {driver_name} ya se encuentra en el grafo bajo otra denominación")
+
         same_as = ""
 
         if wikidata_uri:
@@ -343,6 +362,9 @@ class RDFClient:
                 "https://www.wikidata.org/entity/Q"
             ):
                 raise ValueError("URI de Wikidata inválida.")
+
+            if self.same_as_exists(wikidata_uri):
+                raise ValueError(f"La entidad {driver_name} ya se encuentra en el grafo bajo otra denominación")
 
             same_as = f"""
                 <{self.ONTO}{driver_id}>
@@ -377,6 +399,9 @@ class RDFClient:
                 "team",
             )
 
+            if self.same_as_exists(wikidata_uri):
+                raise ValueError(f"La entidad {team_name} ya se encuentra en el grafo bajo otra denominación")
+
         same_as = ""
 
         if wikidata_uri:
@@ -384,6 +409,9 @@ class RDFClient:
                 "https://www.wikidata.org/entity/Q"
             ):
                 raise ValueError("URI de Wikidata inválida.")
+
+            if self.same_as_exists(wikidata_uri):
+                raise ValueError(f"La entidad {team_name} ya se encuentra en el grafo bajo otra denominación")
 
             same_as = f"""
                 <{self.ONTO}{team_id}>
