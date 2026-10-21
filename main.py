@@ -66,7 +66,10 @@ def add_driver(driver_name: str):
     driver = rdf_client.search_driver(driver_name)
     if not driver["results"]["bindings"]:
         driver_id = rdf_client.add_driver(driver_name)
-        return f"El piloto {driver_name} ha sido agregado al grafo bajo el ID {driver_id}"
+        if driver_id:
+            return f"El piloto {driver_name} ha sido agregado al grafo bajo el ID {driver_id}"
+        else:
+            return f"El piloto {driver_name} ya se encuentra en el grafo bajo otra denominación"
     else:
         return f"El piloto {driver_name} ya existe en el grafo bajo el ID {rdf_client.make_iri_id(driver_name)}"
 
@@ -76,7 +79,10 @@ def add_team(team_name: str):
     team = rdf_client.search_team(team_name)
     if not team["results"]["bindings"]:
         team_id = rdf_client.add_team(team_name)
-        return f"La escuderia {team_name} ha sido agregada al grafo bajo el ID {team_id}"
+        if team_id:
+            return f"La escuderia {team_name} ha sido agregada al grafo bajo el ID {team_id}"
+        else:
+            return f"La escuderia {team_name} ya se encuentra en el grafo bajo otra denominación" 
     else:
         return f"La escuderia {team_name} ya existe en el grafo bajo el ID {rdf_client.make_iri_id(team_name)}"
 

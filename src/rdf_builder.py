@@ -325,13 +325,13 @@ class RDFClient:
         return query_result["boolean"] 
 
 
-    def same_as_exists(self, wd_uri: str):
+    def same_as_exists(self, local_id: str, wd_uri: str):
         """Checks if a owl:sameAs triple already exists for the value sended"""
         query = f"""
             PREFIX owl: <http://www.w3.org/2002/07/owl#>
 
             ASK {{
-                ?element owl:sameAs <{wd_uri}>
+                <{self.ONTO}{local_id}> owl:sameAs <{wd_uri}>
             }}
         """
 
@@ -344,6 +344,7 @@ class RDFClient:
     def add_driver(self, driver_name: str, wikidata_uri: str | None = None):
         """Insert a driver and optionally link it to Wikidata."""
         driver_id = self.make_iri_id(driver_name)
+        same_as = ""
 
         # Si no se proporciona la URI, intentar buscarla.
         if wikidata_uri is None:
@@ -352,25 +353,31 @@ class RDFClient:
                 "driver",
             )
 
-            if self.same_as_exists(wikidata_uri):
-                raise ValueError(f"La entidad {driver_name} ya se encuentra en el grafo bajo otra denominación")
+            if wikidata_uri:
 
-        same_as = ""
+                if not self.same_as_exists(driver_id, wikidata_uri):
+                    same_as = f"""
+                        <{self.ONTO}{driver_id}>
+                            <http://www.w3.org/2002/07/owl#sameAs>
+                            <{wikidata_uri}> .
+                    """
+                else:
+                    return None      
 
-        if wikidata_uri:
+        else:
             if not wikidata_uri.startswith(
                 "https://www.wikidata.org/entity/Q"
             ):
                 raise ValueError("URI de Wikidata inválida.")
 
-            if self.same_as_exists(wikidata_uri):
-                raise ValueError(f"La entidad {driver_name} ya se encuentra en el grafo bajo otra denominación")
-
-            same_as = f"""
-                <{self.ONTO}{driver_id}>
-                    <http://www.w3.org/2002/07/owl#sameAs>
-                    <{wikidata_uri}> .
-            """
+            if not self.same_as_exists(driver_id, wikidata_uri):
+                same_as = f"""
+                    <{self.ONTO}{driver_id}>
+                        <http://www.w3.org/2002/07/owl#sameAs>
+                        <{wikidata_uri}> .
+                """
+            else:
+                return None
 
         insert_driver = f"""
             PREFIX : <{self.ONTO}>
@@ -392,6 +399,7 @@ class RDFClient:
     def add_team(self, team_name: str, wikidata_uri: str | None = None):
         """Insert a team and optionally link it to Wikidata."""
         team_id = self.make_iri_id(team_name)
+        same_as = ""
 
         if wikidata_uri is None:
             wikidata_uri = self.find_wikidata_reference(
@@ -399,25 +407,32 @@ class RDFClient:
                 "team",
             )
 
-            if self.same_as_exists(wikidata_uri):
-                raise ValueError(f"La entidad {team_name} ya se encuentra en el grafo bajo otra denominación")
+            if wikidata_uri:
 
-        same_as = ""
+                if not self.same_as_exists(team_id, wikidata_uri):
+                    same_as = f"""
+                        <{self.ONTO}{team_id}>
+                            <http://www.w3.org/2002/07/owl#sameAs>
+                            <{wikidata_uri}> .
+                    """
+                else:
+                    return None
+                
 
-        if wikidata_uri:
+        else:
             if not wikidata_uri.startswith(
                 "https://www.wikidata.org/entity/Q"
             ):
                 raise ValueError("URI de Wikidata inválida.")
 
-            if self.same_as_exists(wikidata_uri):
-                raise ValueError(f"La entidad {team_name} ya se encuentra en el grafo bajo otra denominación")
-
-            same_as = f"""
-                <{self.ONTO}{team_id}>
-                    <http://www.w3.org/2002/07/owl#sameAs>
-                    <{wikidata_uri}> .
-            """
+            if not self.same_as_exists(team_id, wikidata_uri):
+                same_as = f"""
+                    <{self.ONTO}{team_id}>
+                        <http://www.w3.org/2002/07/owl#sameAs>
+                        <{wikidata_uri}> .
+                """
+            else:
+                return None
 
         insert_team = f"""
             PREFIX : <{self.ONTO}>
@@ -1243,7 +1258,7 @@ class RDFClient:
         return [
             {
                 "driver_participation": row["driver_participation"]["value"],
-                #"driver_iri": row["driver_iri"]["value"],
+                "driver_iri": row["driver_iri"]["value"],
                 "driver": row["driver"]["value"],
                 "qualy_position": int(row["qualy_position"]["value"]),
             }
