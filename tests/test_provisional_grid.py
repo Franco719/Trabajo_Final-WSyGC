@@ -99,7 +99,6 @@ def scenario(rdf):
 
 
         # add_infringements toma la abreviatura desde drivers_dict.
-        # add_infringements toma la abreviatura desde drivers_dict.
         rdf.clear_drivers_dict()
         rdf.drivers_dict.update(abbreviation_to_driver_id)
 
@@ -115,7 +114,6 @@ def scenario(rdf):
             infringement_triples = ""
             errors = []
 
-        # Insertamos todo junto para que SHACL valide el estado final.
         query = f"""
             PREFIX : <{rdf.ONTO}>
             PREFIX sport: <{rdf.SPORT}>
