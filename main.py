@@ -374,6 +374,7 @@ def grand_prix_menu():
 
         try:
             if option == "1":
+                
                 gp = input("Grand Prix: ")
                 year = int(input("Año: "))
 

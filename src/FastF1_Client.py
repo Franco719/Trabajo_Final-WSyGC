@@ -8,6 +8,7 @@ class FastF1QualifyClient:
 
     def __init__(self, gp: str, year: int):
         self.qualy_session = fastf1.get_session(year, gp, "Q")
+        #print(fastf1.Cache.get_cache_info())
         if not self.qualy_session:
             self = None
 
@@ -46,3 +47,8 @@ class FastF1QualifyClient:
         """Returns a Pandas table with the Position, Abbreviation, Full Name and Team Name of the qualifying classification"""
         self.qualy_session.load()
         return self.qualy_session.results.copy()[["Position", "Abbreviation", "Q1", "Q2", "Q3", "FullName", "TeamName"]]
+    
+"""   
+client = FastF1QualifyClient("Brasil", 2025)
+
+print(client.get_final_classification())"""
