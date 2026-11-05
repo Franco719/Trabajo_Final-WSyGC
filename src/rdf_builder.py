@@ -938,7 +938,7 @@ class RDFClient:
         self.graphdb_client.update_graphdb(query)
 
     # PROBADO: FUNCIONA
-    def add_infringements(self, infringements, gp_name: str, year: int):
+    def add_infringements(self, infringements, gp_name: str, year: int, execute: bool = True):
         """Insert infrigements commited by drivers in a Qualy event. Receives the infragements and the Qualy id 
         where there where commited. Returns the query result from GraphDB"""
         triples = []
@@ -1039,19 +1039,24 @@ class RDFClient:
                     errors.append(error)
 
         # INSERT DATA
-        query = f"""
-            PREFIX : <{self.ONTO}>
-            PREFIX sport: <{self.SPORT}>
-            PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+        # El execute, es para el test en la netbook (en la de escritorio funciono siempre)
+        # En "prod" anduvo en las dos, pero no asi el test
+        if execute:
+            query = f"""
+                PREFIX : <{self.ONTO}>
+                PREFIX sport: <{self.SPORT}>
+                PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
 
-            INSERT DATA {{
-                {"".join(triples)}
-            }}
-        """
+                INSERT DATA {{
+                    {"".join(triples)}
+                }}
+            """
 
-        self.graphdb_client.update_graphdb(query)
+            self.graphdb_client.update_graphdb(query)
 
-        return errors
+            return errors
+        
+        return "".join(triples), errors
 
 
     def add_sanction(self, triples, sanction_id: str, decision_id: str, sanction_data: dict):

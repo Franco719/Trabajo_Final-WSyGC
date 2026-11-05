@@ -99,19 +99,36 @@ def scenario(rdf):
 
 
         # add_infringements toma la abreviatura desde drivers_dict.
-        # Se reemplaza el diccionario por el conjunto sintético de este escenario.
+        # add_infringements toma la abreviatura desde drivers_dict.
         rdf.clear_drivers_dict()
         rdf.drivers_dict.update(abbreviation_to_driver_id)
 
+        # Generamos los triples de las infracciones sin ejecutarlos.
         if incidents:
-            errors = rdf.add_infringements(incidents, gp_name, YEAR)
+            infringement_triples, errors = rdf.add_infringements(
+                incidents,
+                gp_name,
+                YEAR,
+                execute=False
+            )
         else:
+            infringement_triples = ""
             errors = []
 
-        if triples:
-            rdf.graphdb_client.update_graphdb(
-                f"INSERT DATA {{ {' '.join(triples)} }}"
-            )
+        # Insertamos todo junto para que SHACL valide el estado final.
+        query = f"""
+            PREFIX : <{rdf.ONTO}>
+            PREFIX sport: <{rdf.SPORT}>
+            PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+            PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+            INSERT DATA {{
+                {''.join(triples)}
+                {infringement_triples}
+            }}
+        """
+
+        rdf.graphdb_client.update_graphdb(query)
             
         created.append(gp_name)
         return {
