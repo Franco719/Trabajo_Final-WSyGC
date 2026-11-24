@@ -1,0 +1,98 @@
+[
+    {
+        "driver": "RUS",
+        "qualy_session": "1",
+        "incident": "YellowFlagIncident",
+        "label": "Yellow flag incident",
+        "decision": "Infringement",
+        "timeIssued": "2026-10-09T10:05:00",
+        "sanction": {
+            "type": "GridDropPositionsPenalty",
+            "positions": 5
+        }
+    },
+    {
+        "driver": "LEC",
+        "qualy_session": "2",
+        "incident": "Impeding",
+        "label": "Impeding another driver during a qualifying lap",
+        "decision": "Infringement",
+        "timeIssued": "2026-10-09T10:18:00",
+        "sanction": {
+            "type": "GridDropPositionsPenalty",
+            "positions": 10
+        }
+    },
+    {
+        "driver": "HAM",
+        "qualy_session": "1",
+        "incident": "TrackLimits",
+        "label": "Exceeding track limits during a qualifying lap",
+        "decision": "Infringement",
+        "timeIssued": "2026-10-09T10:24:00",
+        "sanction": {
+            "type": "GridDropPositionsPenalty",
+            "positions": 5
+        }
+    },
+    {
+        "driver": "HAM",
+        "qualy_session": "1",
+        "incident": "TrackLimits",
+        "label": "Exceeding track limits during a qualifying lap",
+        "decision": "Infringement",
+        "timeIssued": "2026-10-09T10:24:00",
+        "sanction": {
+            "type": "GridDropPositionsPenalty",
+            "positions": 70
+        }
+    },
+    {
+        "driver": "VER",
+        "qualy_session": "10",
+        "incident": "Impeding",
+        "label": "Alleged impeding during a qualifying lap",
+        "decision": "Infringement",
+        "timeIssued": "2026-10-09T10:30:00",
+        "sanction": {
+            "type": "GridDropPositionsPenalty",
+            "positions": 25
+        }
+    },
+    {
+        "driver": "PER",
+        "qualy_session": "10",
+        "incident": "Impeding",
+        "label": "Alleged impeding during a qualifying lap",
+        "decision": "Infringement",
+        "timeIssued": "2026-10-09T10:30:00",
+        "sanction": {
+            "type": "GridDropPositionsPenalty",
+            "positions": 20
+        }
+    },
+    {
+        "driver": "LIN",
+        "qualy_session": "10",
+        "incident": "Impeding",
+        "label": "Alleged impeding during a qualifying lap",
+        "decision": "Infringement",
+        "timeIssued": "2026-10-09T10:30:00",
+        "sanction": {
+            "type": "GridDropPositionsPenalty",
+            "positions": 10
+        }
+    },
+    {
+        "driver": "BOR",
+        "qualy_session": "10",
+        "incident": "Impeding",
+        "label": "Alleged impeding during a qualifying lap",
+        "decision": "Infringement",
+        "timeIssued": "2026-10-09T10:30:00",
+        "sanction": {
+            "type": "GridDropPositionsPenalty",
+            "positions": 10
+        }
+    }
+]

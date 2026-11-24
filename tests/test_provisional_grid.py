@@ -254,7 +254,7 @@ def test_penalizacion_mayor_que_el_tamano_de_la_parrilla(rdf, scenario):
     _assert_contiguous_grid(rdf, data, 5)
 
 
-def test_dos_sanciones_a_distintos_pilotos_en_orden_cronologico(rdf, scenario):
+def test_dos_sanciones_a_distintos_pilotos_reservan_posiciones_virtuales(rdf, scenario):
     data = scenario(
         _standard_drivers(6),
         incidents=[
@@ -271,9 +271,14 @@ def test_dos_sanciones_a_distintos_pilotos_en_orden_cronologico(rdf, scenario):
         ],
         suffix="chronological_penalties",
     )
+
     rdf.add_provisional_grid(data["gp_name"], YEAR)
-    # Primero B retrocede dos puestos; luego D retrocede uno desde su posición vigente.
-    assert _grid(rdf, data) == ["A", "C", "B", "D", "E", "F"]
+
+    # Las posiciones virtuales son independientes del orden cronológico:
+    # B reserva P4 y D reserva P5.
+    # Los pilotos sin penalización ocupan las posiciones disponibles.
+    assert _grid(rdf, data) == ["A", "C", "E", "B", "D", "F"]
+
     _assert_contiguous_grid(rdf, data, 6)
 
 

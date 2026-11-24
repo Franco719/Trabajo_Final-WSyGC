@@ -1422,56 +1422,133 @@ class RDFClient:
         penalties = self.get_drivers_with_grid_penalty(gp_name, year)
         disqualified_drivers = self.get_drivers_with_disqualified_penalty(gp_name, year)
         drivers_without_position = self.get_drivers_out_107_rule(gp_name, year)
-
+                
+        # 1. Identificar las participaciones descalificadas
         disqualified_ids = {
             driver["driver_participation"]
             for driver in disqualified_drivers
         }
 
-        # 1. Grilla de pilotos clasificados, excluyendo a los descalificados
-        grid = [
-            {
-                "participation": row["driver_participation"],
-                "driver": row["driver"],
-                "qualifying_position": row["qualy_position"],
-            }
-            for row in qualifying_results
-            if row["driver_participation"] not in disqualified_ids
-        ]
-
-        grid.sort(key=lambda driver: driver["qualifying_position"])
-
-        # 2. Aplicar penalizaciones de puestos solo a quienes siguen en la grilla de clasificados
-        penalties.sort(key=lambda penalty: penalty["timeIssued"])
+        # 2. Acumular las penalizaciones por piloto
+        penalty_totals = {}
 
         for penalty in penalties:
             participation = penalty["driver_participation"]
 
-            # Una descalificación prevalece sobre una penalización de puestos
+            # La descalificación prevalece sobre las penalizaciones de puestos
             if participation in disqualified_ids:
                 continue
 
-            positions = penalty["penalty_positions"]
+            positions = int(penalty["penalty_positions"])
 
-            current_index = next(
-                (
-                    index
-                    for index, driver in enumerate(grid)
-                    if driver["participation"] == participation
-                ),
-                None,
+            penalty_totals[participation] = (
+                penalty_totals.get(participation, 0) + positions
             )
 
-            if current_index is None:
-                raise ValueError(
-                    f"No se encontró la participación {participation}"
+        # 3. Construir los grupos a partir de los resultados de clasificación
+        normal_grid = []
+        major_penalties = []
+
+        for row in qualifying_results:
+            participation = row["driver_participation"]
+
+            if participation in disqualified_ids:
+                continue
+
+            positions = penalty_totals.get(participation, 0)
+
+            driver = {
+                "participation": participation,
+                "driver": row["driver"],
+                "qualifying_position": row["qualy_position"],
+                "penalty_positions": positions,
+            }
+
+            if positions >= 15:
+                major_penalties.append(driver)
+            else:
+                normal_grid.append(driver)
+
+        # 4. Separar pilotos penalizados y no penalizados
+        reserved_drivers = []
+        without_penalty = []
+
+        for driver in normal_grid:
+
+            if driver["penalty_positions"] > 0:
+                driver["target_position"] = (
+                    driver["qualifying_position"]
+                    + driver["penalty_positions"]
                 )
+                reserved_drivers.append(driver)
 
-            driver = grid.pop(current_index)
-            destination_index = min(current_index + positions, len(grid))
-            grid.insert(destination_index, driver)
+            else:
+                without_penalty.append(driver)
 
-        # 3. Agregar los pilotos sin posición por el 107 % o falta de tiempo 
+
+        # 5. Ordenar los penalizados por posición virtual
+        # En caso de empate, prevalece quien clasificó mejor
+        reserved_drivers.sort(
+            key=lambda driver: (
+                driver["target_position"],
+                driver["qualifying_position"],
+            )
+        )
+
+
+        # 6. Reservar posiciones para los penalizados
+        reserved_positions = {}
+        previous_position = 0
+
+        for driver in reserved_drivers:
+
+            target_position = max(
+                driver["target_position"],
+                previous_position + 1
+            )
+
+            reserved_positions[target_position] = driver
+            previous_position = target_position
+
+
+        # 7. Ordenar los no penalizados según su clasificación
+        without_penalty.sort(
+            key=lambda driver: driver["qualifying_position"]
+        )
+
+
+        # 8. Distribuir los no penalizados en las posiciones disponibles
+        grid_positions = {}
+        available_position = 1
+
+        for driver in without_penalty:
+
+            while available_position in reserved_positions:
+                available_position += 1
+
+            grid_positions[available_position] = driver
+            available_position += 1
+
+
+        # 9. Incorporar las posiciones reservadas
+        grid_positions.update(reserved_positions)
+
+
+        # 10. Construir la grilla definitiva
+        grid = [
+            grid_positions[position]
+            for position in sorted(grid_positions)
+        ]
+
+
+        # 11. Agregar los pilotos con 15 o más posiciones de penalización
+        major_penalties.sort(
+            key=lambda driver: driver["qualifying_position"]
+        )
+
+        grid.extend(major_penalties)
+
+        # 12. Agregar los pilotos sin posición por el 107 % o falta de tiempo 
         # Evitar duplicados si ya aparecen en otra consulta
         existing_ids = {driver["participation"] for driver in grid}
 
@@ -1499,7 +1576,7 @@ class RDFClient:
                     <{decision_outcome}> a :Infringement .
                 """)
 
-        # 4. Agregar al final los descalificados que pueden largar
+        # 13. Agregar al final los descalificados que pueden largar
         for driver in disqualified_drivers:
             participation = driver["driver_participation"]
 
@@ -1510,7 +1587,7 @@ class RDFClient:
                 })
                 existing_ids.add(participation)
 
-        # 5. Asignar posiciones consecutivas a la lista completa
+        # 14. Asignar posiciones consecutivas a la lista completa
         for position, driver in enumerate(grid, start=1):
             driver["provisional_position"] = position
 
